@@ -1,0 +1,52 @@
+=== Starting AI+CAD Pipeline ===
+Log Directory: logs\run_20260206_182454
+[Step 1] Reading Input: data/complex_sample.dxf
+
+[Step 2] Running Drawing2CAD (Rule-based Geometric Extraction)...
+   -> Extracted 6 geometric primitives.
+   -> Found: {'PinArray': 1, 'HeatSink': 1, 'Line': 4}
+
+[Step 3] Invoking LLM for Modeling Strategy...
+   -> Attempt 1/3...
+--- [System] Calling Real LLM API ---
+
+   -> Saved generated script to 'output/generated_model.py'
+
+[Step 4] Executing CadQuery Script...
+   -> [Failure] Execution Error:
+Traceback (most recent call last):
+  File "D:\111school\1114下\llm\src\cad_runner.py", line 18, in execute
+    exec(code, {}, local_vars)
+  File "<string>", line 15, in <module>
+  File "<string>", line 15, in <listcomp>
+NameError: name 'cq' is not defined
+
+   -> Feedback loop: Sending error back to LLM...
+   -> Attempt 2/3...
+--- [System] Calling Real LLM API ---
+
+   -> Saved generated script to 'output/generated_model.py'
+
+[Step 4] Executing CadQuery Script...
+   -> [Failure] Execution Error:
+Traceback (most recent call last):
+  File "D:\111school\1114下\llm\src\cad_runner.py", line 18, in execute
+    exec(code, {}, local_vars)
+  File "<string>", line 15, in <module>
+  File "<string>", line 15, in <listcomp>
+NameError: name 'cq' is not defined
+
+   -> Feedback loop: Sending error back to LLM...
+   -> Attempt 3/3...
+--- [System] Calling Real LLM API ---
+
+   -> Saved generated script to 'output/generated_model.py'
+
+[Step 4] Executing CadQuery Script...
+   -> [Success] Successfully exported to output\final_model.step
+
+=== Pipeline Completed ===
+Check 'output/final_model.step' for the result.
+
+To visualize the result, run:
+  cq-server run output/generated_model.py

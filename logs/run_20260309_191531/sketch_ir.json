@@ -1,0 +1,55 @@
+{
+  "parameters": {
+    "base_extrude": 10.0
+  },
+  "base": {
+    "type": "Polyline",
+    "points": [
+      [
+        50.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        50.0
+      ],
+      [
+        50.0,
+        50.0
+      ]
+    ],
+    "extrude": 10.0,
+    "variable_name": "base_plate"
+  },
+  "features": [
+    {
+      "op": "subtraction",
+      "type": "Circle",
+      "params": {
+        "center": [
+          25.0,
+          10.0
+        ],
+        "radius": 3.0
+      },
+      "target_face": "top"
+    }
+  ],
+  "topology": {
+    "alignments": [],
+    "containments": [
+      {
+        "outer": "base_plate",
+        "inner": [
+          "feature_0"
+        ]
+      }
+    ],
+    "symmetries": []
+  },
+  "description": "Generated from DXF via Graph-based Recognition"
+}

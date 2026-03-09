@@ -1,0 +1,40 @@
+# Reasoning:
+Let me break down this IR and model it step by step:
+
+1. **Base Construction**: The base is defined as a polyline with points [(50,0), (0,0), (0,50), (50,50)]. This describes a square from (0,0) to (50,50). We'll extrude this by 10mm to create a solid base plate.
+
+2. **Feature Analysis**: There's one feature - a circular hole to be subtracted from the top face. The circle has center at (25,10) and radius 3mm.
+
+3. **Modeling Strategy**:
+   - First, create the base by drawing the polyline and extruding it
+   - Then, select the top face and cut the circular hole through it
+   - Since it's a simple plate with one hole, we can do this directly
+
+4. **Important Notes**:
+   - The polyline forms a closed shape (square) when connected
+   - The circle's center (25,10) is within the 50×50 base
+   - We need to cut the hole completely through the base (cutThruAll)
+
+```python
+import cadquery as cq
+
+# Create the base plate from the polyline
+base_plate = (
+    cq.Workplane("XY")
+    .polyline([(50, 0), (0, 0), (0, 50), (50, 50)])
+    .close()  # Close the polyline to form a square
+    .extrude(10)  # Extrude to create the 3D solid
+)
+
+# Subtract the circular hole from the top face
+base_plate = (
+    base_plate
+    .faces(">Z")  # Select the top face
+    .workplane()  # Create a workplane on the selected face
+    .moveTo(25, 10)  # Move to the circle center location
+    .circle(3)  # Create a circle with radius 3mm
+    .cutThruAll()  # Cut the hole completely through
+)
+
+result = base_plate
+```

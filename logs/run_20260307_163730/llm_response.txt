@@ -1,0 +1,60 @@
+# Reasoning:
+1. The base is a rectangular polyline from (60,0) to (0,0) to (0,40) to (60,40), closed to form a rectangle. We'll extrude it by 10 to create the base plate.
+2. The first feature is a PinArray (subtraction): a grid of holes on the top face. The base_center (10,10) is the center of the bottom-left hole. With 2 rows and 4 columns, spacing_x=10 and spacing_y=15, hole radius 2. We'll cut these through the entire part.
+3. The second feature is a HeatSink (addition): 9 fins on the top face starting at (0,40). Each fin has thickness=1, length=10 (extending in +Y), height=10 (extending in +Z from the top face). We assume spacing=7.5 is edge-to-edge gap between fins. The fins will be placed along X starting at x=0, with each subsequent fin offset by (thickness + spacing). Note: This may extend beyond the base in X since 9 fins at 1 thickness and 7.5 gap requires 69 units, but the base is only 60 wide.
+4. We'll perform operations in order: create base, subtract pin array, then add heat sink fins.
+
+```python
+import cadquery as cq
+
+# Create base plate
+base_plate = (
+    cq.Workplane("XY")
+    .polyline([(60, 0), (0, 0), (0, 40), (60, 40)])
+    .close()
+    .extrude(10)
+)
+
+# Subtract pin array (holes)
+# Calculate hole centers: base_center at (10,10) is bottom-left hole center
+base_center = (10, 10)
+rows = 2
+cols = 4
+spacing_x = 10
+spacing_y = 15
+pin_radius = 2
+
+hole_centers = []
+for row in range(rows):
+    for col in range(cols):
+        x = base_center[0] + col * spacing_x
+        y = base_center[1] + row * spacing_y
+        hole_centers.append((x, y))
+
+base_plate = base_plate.faces(">Z").workplane().pushPoints(hole_centers).hole(pin_radius * 2)
+
+# Add heat sink fins
+start_point = (0, 40)
+num_fins = 9
+fin_height = 10
+fin_length = 10
+spacing = 7.5
+thickness = 1
+
+# Work on the top face of the base plate (after cutting holes)
+heat_sink_wp = base_plate.faces(">Z").workplane()
+
+# Create each fin as a box and union with base
+for i in range(num_fins):
+    x = start_point[0] + i * (thickness + spacing)
+    y = start_point[1] + fin_length / 2  # Center the fin in Y relative to start_point
+    fin = (
+        heat_sink_wp
+        .moveTo(x, y)
+        .rect(thickness, fin_length)  # Base rectangle for fin
+        .extrude(fin_height)  # Extrude upward from top face
+    )
+    base_plate = base_plate.union(fin)
+
+result = base_plate
+```

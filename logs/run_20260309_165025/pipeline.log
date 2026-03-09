@@ -1,0 +1,6 @@
+=== Starting AI+CAD Pipeline (Enhanced) ===
+Log Directory: logs\run_20260309_165025
+[Step 1] Reading Input: data/complex_sample.dxf
+
+[Step 2] Running Drawing2CAD (Graph-based Recognition)...
+   [Error] Drawing2CAD failed: unhashable type: 'Circle'

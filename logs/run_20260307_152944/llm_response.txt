@@ -1,0 +1,83 @@
+Looking at the error, the issue is that `show_object` is not defined in the CadQuery environment. In CadQuery scripts, we typically use `show_object()` to display objects in the viewer, but this function needs to be imported or the code needs to handle it differently.
+
+However, looking at the white-list provided, `show_object` is not included, which means we shouldn't use it. Instead, we should just create the final object without calling `show_object`.
+
+Let me analyze the IR and plan the modeling steps:
+
+1. **Base Creation**: Create a polyline from the given points and extrude it to create the base plate.
+2. **PinArray Feature**: Create an array of holes (subtraction operation) on the top face of the base.
+3. **HeatSink Feature**: Create fins (addition operation) on the top face of the base.
+
+The error occurred because the previous script tried to use `show_object` which isn't available. We'll fix this by removing the `show_object` calls and just return the final object.
+
+Here's the corrected code:
+
+```python
+import cadquery as cq
+
+# Create base plate from polyline
+base_points = [
+    (60.0, 0.0),
+    (0.0, 0.0),
+    (0.0, 40.0),
+    (60.0, 40.0)
+]
+
+# Create base plate by extruding the polyline
+base_plate = cq.Workplane("XY").polyline(base_points).close().extrude(10.0)
+
+# Create PinArray (holes) on top face
+# Calculate hole positions for 2 rows, 4 columns
+hole_positions = []
+base_center = (10.0, 10.0)
+rows = 2
+cols = 4
+spacing_x = 10.0
+spacing_y = 15.0
+pin_radius = 2.0
+
+for row in range(rows):
+    for col in range(cols):
+        x = base_center[0] + col * spacing_x
+        y = base_center[1] + row * spacing_y
+        hole_positions.append((x, y))
+
+# Cut holes through the base plate
+base_plate = base_plate.faces(">Z").workplane().pushPoints(hole_positions).hole(pin_radius * 2)
+
+# Create HeatSink fins on top face
+start_point = (0.0, 40.0)
+num_fins = 9
+fin_height = 10.0
+spacing = 7.5
+thickness = 1.0
+
+# Create fins as individual boxes and union them
+fins = []
+for i in range(num_fins):
+    x = start_point[0] + i * spacing
+    y = start_point[1]
+    fin = cq.Workplane("XY").box(thickness, fin_height, 10.0).translate((x, y + fin_height/2, 5))
+    fins.append(fin)
+
+# Combine all fins into one object
+if fins:
+    heat_sink = fins[0]
+    for fin in fins[1:]:
+        heat_sink = heat_sink.union(fin)
+    
+    # Add heat sink to base plate
+    base_plate = base_plate.union(heat_sink)
+
+# Final result
+result = base_plate
+```
+
+**Reasoning for the fix:**
+1. Removed all `show_object()` calls since they're not in the white-list and caused the NameError.
+2. Used the correct face selector `.faces(">Z")` for the top face where features should be applied.
+3. Created the heat sink fins as individual boxes and combined them using union operations.
+4. The heat sink is properly positioned starting from (0, 40) and extending along the X-axis.
+5. The final object is stored in `result` variable as required.
+
+The code now follows the white-list constraints and should execute without errors.

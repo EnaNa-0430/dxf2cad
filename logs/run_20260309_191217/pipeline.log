@@ -1,0 +1,15 @@
+=== Starting AI+CAD Pipeline (Enhanced) ===
+Log Directory: logs\run_20260309_191217
+[Step 1] Reading Input: data/complex_sample.dxf
+
+[Step 2] Running Drawing2CAD (Graph-based Recognition)...
+   -> Extracted Hierarchical IR.
+   -> Base contour: 4 points.
+   -> Features: 2 detected.
+   -> Visualizing Sketch IR...
+Visualization saved to logs\run_20260309_191217\sketch_viz.png
+   -> Visualization saved to logs\run_20260309_191217\sketch_viz.png
+
+[Step 3] Invoking LLM for Modeling Strategy...
+   -> Attempt 1/3...
+--- [System] Calling LLM API (Self-Correction: No) ---

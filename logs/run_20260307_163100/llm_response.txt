@@ -1,0 +1,76 @@
+# Reasoning:
+1. Base construction: The base is a rectangular polyline from (0,0) to (60,40), extruded 10mm. We'll create this using polyline and extrude.
+2. PinArray feature: This is a subtraction operation on the top face. We need to create 2 rows × 4 columns of holes with radius 2mm, starting at center (10,10) with x-spacing 10mm and y-spacing 15mm.
+3. HeatSink feature: This is an addition operation on the top face. We need to create 9 fins, each 1mm thick, 10mm long, and 10mm high. Starting at (0,40), spaced 7.5mm apart along the negative Y direction.
+
+Modeling approach:
+- First, create the base plate by extruding the polyline.
+- For PinArray: Select the top face, create workplane, generate hole positions using pushPoints, and cut through with circles.
+- For HeatSink: Create fins on the top face. Since fins are rectangular extrusions, we'll create them one by one and union to base.
+
+Important: The HeatSink fins are oriented such that they extend from the top edge of the base plate. We need to translate each fin so its bottom edge aligns with the starting point.
+
+```python
+import cadquery as cq
+
+# Create base plate
+base_plate = (
+    cq.Workplane("XY")
+    .polyline([(60, 0), (0, 0), (0, 40), (60, 40)])
+    .close()
+    .extrude(10.0)
+)
+
+# Add PinArray (holes) - subtraction operation
+# Calculate hole positions for 2 rows × 4 columns
+hole_positions = []
+base_center = (10.0, 10.0)
+rows, cols = 2, 4
+spacing_x, spacing_y = 10.0, 15.0
+
+for row in range(rows):
+    for col in range(cols):
+        x = base_center[0] + col * spacing_x
+        y = base_center[1] + row * spacing_y
+        hole_positions.append((x, y))
+
+base_plate = (
+    base_plate.faces(">Z")  # Select top face
+    .workplane()
+    .pushPoints(hole_positions)
+    .circle(2.0)  # Pin radius
+    .cutThruAll()
+)
+
+# Add HeatSink - addition operation
+# Create fins one by one and union to base
+start_point = (0.0, 40.0)
+num_fins = 9
+fin_height = 10.0
+fin_length = 10.0
+spacing = 7.5
+thickness = 1.0
+
+# Create a temporary workplane for fins
+fin_wp = cq.Workplane("XY").workplane(offset=10.0)  # Top face at Z=10
+
+# Create each fin
+for i in range(num_fins):
+    # Calculate fin position
+    # Fins are spaced along negative Y direction from start point
+    y_offset = start_point[1] - i * spacing
+    
+    # Create fin rectangle: positioned so bottom edge is at y_offset
+    # Rectangle is centered, so we need to move by thickness/2
+    fin = (
+        fin_wp
+        .moveTo(start_point[0] + fin_length/2, y_offset - thickness/2)
+        .rect(fin_length, thickness)
+        .extrude(fin_height)
+    )
+    
+    # Union fin with base plate
+    base_plate = base_plate.union(fin)
+
+result = base_plate
+```

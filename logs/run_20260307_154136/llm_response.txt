@@ -1,0 +1,56 @@
+# Reasoning:
+The IR describes a base plate (60x40 rectangle) extruded to 10mm height. Two features need to be added:
+1. A 2x4 grid of holes (PinArray) to subtract from the top face, starting at [10,10] with 10mm x-spacing and 15mm y-spacing, each with 2mm radius.
+2. A heat sink with 9 fins to add to the top face, starting at [0,40] (top-left corner), each 1mm thick, 10mm tall, spaced 7.5mm apart.
+
+Modeling steps:
+1. Create base plate: Draw polyline rectangle and extrude by 10mm.
+2. Create PinArray: Select top face, position workplane at first hole center [10,10], push grid points, cut through holes.
+3. Create HeatSink: For each fin, create box (thickness x depth x height) positioned along top edge. Since the base is 40mm deep, fins should span the entire depth (y-direction). Start at x=0, y=40 (top-left), and place 9 fins spaced 7.5mm apart in x-direction, each 1mm thick, extending downward 40mm in y, and upward 10mm in z.
+
+Note: The heat sink fins are attached to the top face, so they should be positioned at z=10 (top of base) and extend to z=20. They should also extend from y=40 to y=0 to cover the full depth.
+
+```python
+import cadquery as cq
+
+# Create base plate
+base_plate = (
+    cq.Workplane("XY")
+    .polyline([(60, 0), (0, 0), (0, 40), (60, 40)])
+    .close()
+    .extrude(10.0)
+)
+
+# Subtract PinArray (holes) from top face
+base_plate = (
+    base_plate.faces(">Z")
+    .workplane(centerOption="CenterOfMass")
+    .moveTo(10, 10)
+    .rarray(10.0, 15.0, 4, 2)
+    .circle(2.0)
+    .cutThruAll()
+)
+
+# Create heat sink fins
+fin_height = 10.0
+fin_thickness = 1.0
+fin_spacing = 7.5
+num_fins = 9
+start_x = 0
+start_y = 40  # Top edge
+
+# Create a workplane on the top face at the starting point
+heat_sink = cq.Workplane("XY").workplane(offset=10.0, origin=(0, 40, 10))
+
+# Generate fin positions along x-axis
+fin_positions = [(start_x + i * fin_spacing, start_y) for i in range(num_fins)]
+
+# Create each fin as a box: thickness (x) x depth (y) x height (z)
+# Depth is -40mm (from y=40 to y=0), height is 10mm (z-direction)
+fins = heat_sink.pushPoints(fin_positions).box(fin_thickness, 40, fin_height, centered=False)
+
+# Union fins with base plate
+result = base_plate.union(fins)
+```
+
+Note: The heat sink fins are created with `centered=False` so the box is built from the starting point outward. The depth is -40mm to extend downward from y=40 to y=0, covering the full base depth.

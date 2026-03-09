@@ -1,0 +1,91 @@
+
+Analyze the following Hierarchical Sketch IR and generate CadQuery code.
+
+IR Data:
+{
+  "parameters": {
+    "base_extrude": 10.0
+  },
+  "base": {
+    "type": "Polyline",
+    "points": [
+      [
+        100.0,
+        100.0
+      ],
+      [
+        100.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        100.0
+      ]
+    ],
+    "extrude": 10.0,
+    "variable_name": "base_plate"
+  },
+  "features": [
+    {
+      "op": "subtraction",
+      "type": "PinArray",
+      "params": {
+        "base_center": [
+          20.0,
+          20.0
+        ],
+        "rows": 2,
+        "cols": 2,
+        "spacing_x": 10.0,
+        "spacing_y": 10.0,
+        "pin_radius": 2.0
+      },
+      "target_face": "top"
+    },
+    {
+      "op": "addition",
+      "type": "HeatSink",
+      "params": {
+        "start_point": [
+          60.0,
+          60.0
+        ],
+        "num_fins": 3,
+        "fin_height": 30.0,
+        "fin_length": 30.0,
+        "spacing": 5.0,
+        "thickness": 1.0
+      },
+      "target_face": "top"
+    }
+  ],
+  "topology": {
+    "alignments": [],
+    "containments": [
+      {
+        "outer": "base_plate",
+        "inner": [
+          "feature_0",
+          "feature_1"
+        ]
+      }
+    ],
+    "symmetries": []
+  },
+  "description": "Generated from DXF via Graph-based Recognition"
+}
+
+Steps:
+1. Analyze the base contour and extrusion.
+2. Identify features and their target faces.
+3. Generate the Python script.
+
+Output Format:
+# Reasoning: <Your modeling steps>
+import cadquery as cq
+<Your code>
+result = ...

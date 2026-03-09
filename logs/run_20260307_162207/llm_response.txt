@@ -1,0 +1,36 @@
+# Reasoning:
+1. Base: Create a rectangular plate from the given polyline points [(60,0), (0,0), (0,40), (60,40)] and extrude 10mm.
+2. Feature 0 (PinArray): On the top face, create 2 rows × 4 columns of holes (radius 2mm) with 10mm horizontal spacing and 15mm vertical spacing, centered at (10,10). Subtract these from the base.
+3. Feature 1 (HeatSink): On the top face, create 9 fins along the X-direction starting at (0,40). Each fin has thickness 1mm, length 10mm (in Y), height 10mm (in Z), and spacing 7.5mm between fin centers. The fins must be attached to the base edge, so adjust the Y-coordinate for proper alignment.
+4. Adjustments: For the heat sink fins, since .rect() centers shapes, we offset each fin by fin_length/2 in Y to align its top edge with the base edge at Y=40.
+
+```python
+import cadquery as cq
+
+# Create base plate
+base = cq.Workplane("XY").polyline([(60,0), (0,0), (0,40), (60,40)]).close().extrude(10.0)
+
+# Add PinArray holes (subtraction)
+base = base.faces(">Z").workplane() \
+    .transformed(offset=(10,10,0)) \
+    .rarray(10.0, 15.0, 4, 2, True) \
+    .circle(2.0).cutThruAll()
+
+# Add HeatSink fins (addition)
+fin_height = 10.0
+fin_length = 10.0
+thickness = 1.0
+spacing = 7.5
+num_fins = 9
+
+# Workplane on top face for fins
+base = base.faces(">Z").workplane()
+# Generate fin positions: start at X=0, Y adjusted so top edge aligns with Y=40
+fin_centers = [(i * spacing, 40 - fin_length/2) for i in range(num_fins)]
+# Create each fin
+base = base.pushPoints(fin_centers) \
+    .rect(thickness, fin_length) \
+    .extrude(fin_height)
+
+result = base
+```

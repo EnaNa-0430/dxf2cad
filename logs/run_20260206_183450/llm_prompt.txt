@@ -1,0 +1,94 @@
+
+You are an expert CAD engineer.
+Convert the following 2D Sketch Intermediate Representation (IR) into a CadQuery Python script.
+The script should:
+1. Create a 3D object based on the primitives.
+2. Recognize 'PinArray' as a grid of holes.
+3. Recognize 'HeatSink' as a series of fins (add material).
+4. The final object must be assigned to variable `result`.
+
+Input Data:
+{
+  "primitives": [
+    {
+      "type": "PinArray",
+      "params": {
+        "base_center": [
+          10.0,
+          10.0
+        ],
+        "rows": 2,
+        "cols": 4,
+        "spacing_x": 10.0,
+        "spacing_y": 15.0,
+        "pin_radius": 2.0
+      }
+    },
+    {
+      "type": "HeatSink",
+      "params": {
+        "start_point": [
+          0.0,
+          40.0
+        ],
+        "num_fins": 9,
+        "fin_height": 10.0,
+        "spacing": 7.5
+      }
+    },
+    {
+      "type": "Line",
+      "params": {
+        "start": [
+          0.0,
+          0.0
+        ],
+        "end": [
+          60.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "type": "Line",
+      "params": {
+        "start": [
+          60.0,
+          0.0
+        ],
+        "end": [
+          60.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "type": "Line",
+      "params": {
+        "start": [
+          60.0,
+          40.0
+        ],
+        "end": [
+          0.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "type": "Line",
+      "params": {
+        "start": [
+          0.0,
+          40.0
+        ],
+        "end": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}
+
+Output Python Code:

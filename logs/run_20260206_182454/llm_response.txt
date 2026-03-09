@@ -1,0 +1,67 @@
+import cadquery as cq
+
+# Create a base plate from the lines
+base_sketch = (
+    cq.Sketch()
+    .segment((0.0, 0.0), (60.0, 0.0))
+    .segment((60.0, 0.0), (60.0, 40.0))
+    .segment((60.0, 40.0), (0.0, 40.0))
+    .segment((0.0, 40.0), (0.0, 0.0))
+    .assemble()
+)
+
+base_plate = cq.Workplane("XY").placeSketch(base_sketch).extrude(2.0)
+
+# Add PinArray holes
+pin_params = {
+    "base_center": [10.0, 10.0],
+    "rows": 2,
+    "cols": 4,
+    "spacing_x": 10.0,
+    "spacing_y": 15.0,
+    "pin_radius": 2.0
+}
+
+base_center = pin_params["base_center"]
+rows = pin_params["rows"]
+cols = pin_params["cols"]
+spacing_x = pin_params["spacing_x"]
+spacing_y = pin_params["spacing_y"]
+pin_radius = pin_params["pin_radius"]
+
+start_x = base_center[0] - (cols - 1) * spacing_x / 2
+start_y = base_center[1] - (rows - 1) * spacing_y / 2
+
+for row in range(rows):
+    for col in range(cols):
+        x = start_x + col * spacing_x
+        y = start_y + row * spacing_y
+        base_plate = base_plate.faces(">Z").workplane().center(x, y).hole(2 * pin_radius)
+
+# Create HeatSink fins
+hs_params = {
+    "start_point": [0.0, 40.0],
+    "num_fins": 9,
+    "fin_height": 10.0,
+    "spacing": 7.5
+}
+
+start_x = hs_params["start_point"][0]
+start_y = hs_params["start_point"][1]
+num_fins = hs_params["num_fins"]
+fin_height = hs_params["fin_height"]
+spacing = hs_params["spacing"]
+
+fin_width = 2.0
+fin_length = 20.0
+
+for i in range(num_fins):
+    x = start_x + i * spacing
+    fin = (
+        cq.Workplane("XY")
+        .box(fin_width, fin_length, fin_height)
+        .translate((x, start_y - fin_length/2, 1 + fin_height/2))
+    )
+    base_plate = base_plate.union(fin)
+
+result = base_plate

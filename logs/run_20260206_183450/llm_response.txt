@@ -1,0 +1,57 @@
+import cadquery as cq
+
+# Initialize a workplane
+wp = cq.Workplane("XY")
+
+# Create the base plate from the lines
+lines = [
+    ((0.0, 0.0), (60.0, 0.0)),
+    ((60.0, 0.0), (60.0, 40.0)),
+    ((60.0, 40.0), (0.0, 40.0)),
+    ((0.0, 40.0), (0.0, 0.0))
+]
+
+# Create a polygon from the lines and extrude
+base = wp.polyline([(0,0), (60,0), (60,40), (0,40)]).close().extrude(5)
+
+# Create PinArray as a grid of holes
+pin_params = {
+    "base_center": (10.0, 10.0),
+    "rows": 2,
+    "cols": 4,
+    "spacing_x": 10.0,
+    "spacing_y": 15.0,
+    "pin_radius": 2.0
+}
+
+# Calculate starting point for the grid
+start_x = pin_params["base_center"][0] - (pin_params["cols"] - 1) * pin_params["spacing_x"] / 2
+start_y = pin_params["base_center"][1] - (pin_params["rows"] - 1) * pin_params["spacing_y"] / 2
+
+# Create holes for the pin array
+for row in range(pin_params["rows"]):
+    for col in range(pin_params["cols"]):
+        x = start_x + col * pin_params["spacing_x"]
+        y = start_y + row * pin_params["spacing_y"]
+        base = base.faces(">Z").workplane().center(x, y).hole(2 * pin_params["pin_radius"])
+
+# Create HeatSink as a series of fins
+hs_params = {
+    "start_point": (0.0, 40.0),
+    "num_fins": 9,
+    "fin_height": 10.0,
+    "spacing": 7.5
+}
+
+# Create fins
+fin_width = 2.0
+fin_thickness = 2.0
+for i in range(hs_params["num_fins"]):
+    x = hs_params["start_point"][0] + i * hs_params["spacing"]
+    y = hs_params["start_point"][1]
+    fin = (cq.Workplane("XY")
+           .box(fin_width, hs_params["fin_height"], fin_thickness)
+           .translate((x, y + hs_params["fin_height"]/2, fin_thickness/2)))
+    base = base.union(fin)
+
+result = base
